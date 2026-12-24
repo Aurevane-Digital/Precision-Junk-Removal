@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #DC2626;
+  --color-primary-hover: #B91C1C;
+  --color-on-primary: #FFFFFF;
+  --color-star: #F59E0B;
+  --color-outline: #3F3F46;
+  --color-outline-light: #D4D4D8;
+  --color-success: #16A34A;
+  --color-error: #DC2626;
+
+  --color-light-surface: #FFFFFF;
+  --color-light-surface-container-low: #F4F4F5;
+  --color-light-surface-container: #E4E4E7;
+  --color-light-on-surface: #111113;
+  --color-light-on-surface-variant: #52525B;
+
+  --color-dark-surface: #0B0B0D;
+  --color-dark-surface-container-low: #141416;
+  --color-dark-surface-container: #1C1C20;
+  --color-dark-surface-container-high: #27272A;
+  --color-dark-on-surface: #FAFAFA;
+  --color-dark-on-surface-variant: #A1A1AA;
+
+  --font-display: "Oswald", sans-serif;
+  --font-headline: "Oswald", sans-serif;
+  --font-body: "Inter", sans-serif;
+}
+
+@keyframes reviews-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-reviews-marquee {
+  animation: reviews-marquee 70s linear infinite;
+  will-change: transform;
+}
+
+.reviews-marquee-wrap:hover .animate-reviews-marquee {
+  animation-play-state: paused;
+}
+
+.animate-trust-marquee {
+  animation: reviews-marquee 24s linear infinite;
+  will-change: transform;
+}
+
+.trust-marquee-wrap:hover .animate-trust-marquee {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-reviews-marquee,
+  .animate-trust-marquee {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Smooth focus visibility across dark and light sections */
+:focus-visible {
+  outline: 2px solid #DC2626;
+  outline-offset: 2px;
+}
+
+@layer components {
+  .btn-base {
+    @apply inline-flex items-center justify-center gap-2 font-body text-[14.5px] font-semibold tracking-[-0.01em] leading-none rounded-[6px] whitespace-nowrap shrink-0 cursor-pointer select-none transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.985];
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 font-body text-[14.5px] font-semibold tracking-[-0.01em] leading-none rounded-[6px] whitespace-nowrap shrink-0 cursor-pointer select-none transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.985] bg-[#DC2626] hover:bg-[#C41E1E] text-white px-6 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_1px_2px_rgba(0,0,0,0.22)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_6px_16px_rgba(220,38,38,0.26)];
+  }
+
+  .btn-primary-sm {
+    @apply inline-flex items-center justify-center gap-1.5 font-body text-[13.5px] font-semibold tracking-[-0.01em] leading-none rounded-[6px] whitespace-nowrap shrink-0 cursor-pointer select-none transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.985] bg-[#DC2626] hover:bg-[#C41E1E] text-white px-4 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_1px_2px_rgba(0,0,0,0.28)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_12px_rgba(220,38,38,0.3)];
+  }
+
+  .btn-dark {
+    @apply inline-flex items-center justify-center gap-2 font-body text-[14.5px] font-semibold tracking-[-0.01em] leading-none rounded-[6px] whitespace-nowrap shrink-0 cursor-pointer select-none transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.985] bg-[#141416] hover:bg-[#232327] text-[#FAFAFA] px-6 py-3.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_1px_2px_rgba(0,0,0,0.18)];
+  }
+
+  .btn-glass {
+    @apply inline-flex items-center justify-center gap-2 font-body text-[14.5px] font-semibold tracking-[-0.01em] leading-none rounded-[6px] whitespace-nowrap shrink-0 cursor-pointer select-none transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.985] bg-white/10 hover:bg-white/[0.16] text-white border border-white/25 hover:border-white/45 backdrop-blur-sm px-6 py-3.5;
+  }
+
+  .btn-light {
+    @apply inline-flex items-center justify-center gap-2 font-body text-[14.5px] font-semibold tracking-[-0.01em] leading-none rounded-[6px] whitespace-nowrap shrink-0 cursor-pointer select-none transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.985] bg-[#FFFFFF] hover:bg-[#F4F4F5] text-[#111113] px-6 py-3.5 shadow-[0_1px_3px_rgba(0,0,0,0.16)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.18)];
+  }
+
+  .btn-outline-light {
+    @apply inline-flex items-center justify-center gap-2 font-body text-[14.5px] font-semibold tracking-[-0.01em] leading-none rounded-[6px] whitespace-nowrap shrink-0 cursor-pointer select-none transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.985] bg-white border border-[#D4D4D8] hover:border-[#111113] hover:bg-[#FAFAFA] text-[#111113] px-6 py-3.5;
+  }
+
+  .nav-link-underline {
+    position: relative;
+  }
+
+  .nav-link-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .nav-link-underline:hover::after,
+  .nav-link-underline:focus-visible::after {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes modal-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-surface-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes slide-fade-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-modal-backdrop {
+  animation: modal-backdrop-in 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-modal-surface {
+  animation: modal-surface-in 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slide-fade {
+  animation: slide-fade-in 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-modal-backdrop,
+  .animate-modal-surface,
+  .animate-slide-fade {
+    animation: none;
+  }
+  .nav-link-underline::after {
+    transition: none;
+  }
+}

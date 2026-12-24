@@ -1,0 +1,6 @@
+{
+  "name": "Precision Junk Removal — Northwest Arkansas",
+  "description": "Full-service junk removal, cleanouts, construction debris hauling, equipment work, and dump trailer rentals in Bentonville, Rogers, Bella Vista, and all of Northwest Arkansas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
