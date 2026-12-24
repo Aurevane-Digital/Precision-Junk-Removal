@@ -25,8 +25,11 @@ export function Hero({ onJumpToQuote }: HeroProps) {
     if (prefersReduced || !sectionRef.current) return;
 
     const ctx = gsap.context(() => {
-      // Swift cinematic zoom-out on the hero background video
-      if (bgRef.current) {
+      const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+
+      // Swift cinematic zoom-out & scroll parallax strictly on desktop pointers
+      // so mobile hardware video decoders stay 100% stutter-free
+      if (bgRef.current && isFinePointer) {
         gsap.fromTo(
           bgRef.current,
           { scale: 1.07, force3D: true },
@@ -38,20 +41,17 @@ export function Hero({ onJumpToQuote }: HeroProps) {
           }
         );
 
-        // Smooth scroll parallax strictly on desktop pointers for zero mobile scroll lag
-        if (window.matchMedia('(pointer: fine)').matches) {
-          gsap.to(bgRef.current, {
-            yPercent: 10,
-            ease: 'none',
-            force3D: true,
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: 'top top',
-              end: 'bottom top',
-              scrub: 0.2,
-            },
-          });
-        }
+        gsap.to(bgRef.current, {
+          yPercent: 10,
+          ease: 'none',
+          force3D: true,
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.2,
+          },
+        });
       }
 
       // Snappy staggered entrance timeline for logo, tagline, and CTAs
@@ -87,7 +87,7 @@ export function Hero({ onJumpToQuote }: HeroProps) {
         );
 
       // Desktop-only scroll drift & fade on hero foreground
-      if (contentRef.current && window.matchMedia('(pointer: fine)').matches) {
+      if (contentRef.current && isFinePointer) {
         gsap.to(contentRef.current, {
           y: -32,
           opacity: 0.2,
@@ -112,8 +112,8 @@ export function Hero({ onJumpToQuote }: HeroProps) {
       id="hero"
       className="relative bg-[#0B0B0D] overflow-hidden min-h-[580px] sm:min-h-[640px] flex items-center justify-center"
     >
-      {/* Full-bleed unshaded video backdrop with cinematic zoom-out & scroll parallax */}
-      <div ref={bgRef} className="absolute inset-0 z-0 transform-gpu">
+      {/* Full-bleed unshaded video backdrop isolated for zero-jank compositing */}
+      <div ref={bgRef} className="absolute inset-0 z-0 [contain:layout_paint_style]">
         <BackgroundVideo
           className="w-full h-full object-cover object-center"
           pauseWhenOffscreen
@@ -123,7 +123,7 @@ export function Hero({ onJumpToQuote }: HeroProps) {
 
       <div
         ref={contentRef}
-        className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8 pt-28 pb-16 sm:pt-32 sm:pb-20 flex flex-col items-center text-center gap-4 will-change-transform"
+        className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8 pt-28 pb-16 sm:pt-32 sm:pb-20 flex flex-col items-center text-center gap-4"
       >
         <div className="overflow-hidden py-1">
           <img
@@ -131,7 +131,7 @@ export function Hero({ onJumpToQuote }: HeroProps) {
             src={BRAND.logoUrl}
             alt={BRAND.name}
             loading="eager"
-            decoding="sync"
+            decoding="async"
             fetchPriority="high"
             referrerPolicy="no-referrer"
             className="h-20 md:h-24 w-auto object-contain mb-1 drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]"

@@ -71,7 +71,7 @@ export function BackgroundVideo({
           video.pause();
         }
       },
-      { rootMargin: '180px 0px' }
+      { rootMargin: '40px 0px' }
     );
 
     observer.observe(video);
@@ -94,7 +94,7 @@ export function BackgroundVideo({
       disablePictureInPicture
       disableRemotePlayback
       aria-hidden="true"
-      className={`${className} transform-gpu`}
+      className={`${className} transform-gpu [contain:layout_paint_style]`}
     />
   );
 }

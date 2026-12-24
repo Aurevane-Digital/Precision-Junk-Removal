@@ -10,7 +10,7 @@ export function MobileStickyCta({ visible, onJumpToQuote }: MobileStickyCtaProps
   return (
     <div
       aria-hidden={!visible}
-      className={`md:hidden fixed bottom-0 inset-x-0 z-40 px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] bg-[#0B0B0D]/80 backdrop-blur-md shadow-[0_-1px_0_rgba(255,255,255,0.08)] transition-all duration-200 ease-out ${
+      className={`md:hidden fixed bottom-0 inset-x-0 z-40 px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] bg-[#0B0B0D]/94 border-t border-white/10 transition-[transform,opacity] duration-200 ease-out ${
         visible
           ? 'translate-y-0 opacity-100 pointer-events-auto'
           : 'translate-y-full opacity-0 pointer-events-none'

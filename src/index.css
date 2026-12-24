@@ -89,7 +89,7 @@
   }
 
   .btn-glass {
-    @apply inline-flex items-center justify-center gap-2 font-body text-[14.5px] font-semibold tracking-[-0.01em] leading-none rounded-[6px] whitespace-nowrap shrink-0 cursor-pointer select-none transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.985] bg-white/10 hover:bg-white/[0.16] text-white border border-white/25 hover:border-white/45 backdrop-blur-sm px-6 py-3.5;
+    @apply inline-flex items-center justify-center gap-2 font-body text-[14.5px] font-semibold tracking-[-0.01em] leading-none rounded-[6px] whitespace-nowrap shrink-0 cursor-pointer select-none transition-all duration-150 ease-out active:translate-y-[1px] active:scale-[0.985] bg-black/35 md:bg-white/10 hover:bg-black/45 md:hover:bg-white/[0.16] text-white border border-white/30 hover:border-white/50 md:backdrop-blur-sm px-6 py-3.5;
   }
 
   .btn-light {

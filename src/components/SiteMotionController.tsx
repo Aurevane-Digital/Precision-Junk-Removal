@@ -14,12 +14,14 @@ export function SiteMotionController() {
     if (prefersReduced) return;
 
     const ctx = gsap.context(() => {
+      const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+
       // 1. Snappy GPU-composited fade-up reveals firing immediately on viewport entry
       gsap.utils.toArray<HTMLElement>('[data-motion="fade-up"]').forEach((el) => {
         gsap.from(el, {
-          y: 18,
+          y: isFinePointer ? 18 : 12,
           opacity: 0,
-          duration: 0.45,
+          duration: isFinePointer ? 0.45 : 0.34,
           ease: 'power3.out',
           force3D: true,
           clearProps: 'transform,opacity',
@@ -27,6 +29,7 @@ export function SiteMotionController() {
             trigger: el,
             start: 'top 98%',
             once: true,
+            fastScrollEnd: true,
           },
         });
       });
@@ -36,11 +39,11 @@ export function SiteMotionController() {
         const items = group.querySelectorAll<HTMLElement>('[data-motion="stagger-item"]');
         if (!items.length) return;
         gsap.from(items, {
-          y: 16,
+          y: isFinePointer ? 16 : 12,
           opacity: 0,
-          scale: 0.985,
-          duration: 0.42,
-          stagger: 0.04,
+          ...(isFinePointer ? { scale: 0.985 } : {}),
+          duration: isFinePointer ? 0.42 : 0.34,
+          stagger: isFinePointer ? 0.04 : 0.025,
           ease: 'power3.out',
           force3D: true,
           clearProps: 'transform,opacity',
@@ -48,12 +51,12 @@ export function SiteMotionController() {
             trigger: group,
             start: 'top 98%',
             once: true,
+            fastScrollEnd: true,
           },
         });
       });
 
       // 3. Lightweight continuous parallax strictly on desktop (skips touch/mobile for zero lag)
-      const isFinePointer = window.matchMedia('(pointer: fine)').matches;
       if (isFinePointer) {
         gsap.utils.toArray<HTMLElement>('[data-motion="parallax-media"]').forEach((el) => {
           const section = el.closest('section');

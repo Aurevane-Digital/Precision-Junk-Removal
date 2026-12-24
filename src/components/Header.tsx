@@ -29,11 +29,11 @@ export function Header({ pastHero }: HeaderProps) {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-200 ${
+      className={`fixed top-0 inset-x-0 z-50 transition-[background-color,box-shadow] duration-200 ${
         mobileOpen
-          ? 'bg-[#0B0B0D]/92 backdrop-blur-md'
+          ? 'bg-[#0B0B0D]/96 md:backdrop-blur-md'
           : isScrolled
-            ? 'bg-[#0B0B0D]/58 backdrop-blur-md shadow-[0_1px_0_rgba(255,255,255,0.08)]'
+            ? 'bg-[#0B0B0D]/90 md:bg-[#0B0B0D]/60 md:backdrop-blur-md shadow-[0_1px_0_rgba(255,255,255,0.08)]'
             : 'bg-transparent'
       }`}
     >
@@ -54,7 +54,7 @@ export function Header({ pastHero }: HeaderProps) {
             src={BRAND.logoUrl}
             alt={BRAND.name}
             loading="eager"
-            decoding="sync"
+            decoding="async"
             fetchPriority="high"
             referrerPolicy="no-referrer"
             className="h-8 sm:h-9 w-auto object-contain"
@@ -108,7 +108,7 @@ export function Header({ pastHero }: HeaderProps) {
 
       {/* Mobile Dropdown Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden bg-[#0B0B0D]/95 backdrop-blur-xl border-t border-white/10 px-5 pb-5 pt-1 shadow-lg">
+        <div className="lg:hidden bg-[#0B0B0D]/98 border-t border-white/10 px-5 pb-5 pt-1 shadow-lg">
           <nav className="flex flex-col divide-y divide-white/10" aria-label="Mobile navigation">
             {NAV_LINKS.map((link) => (
               <a

@@ -9,7 +9,7 @@ interface ReviewsSectionProps {
 
 function ReviewCard({ review }: { review: ReviewItem }) {
   return (
-    <article className="w-[320px] sm:w-[370px] shrink-0 bg-[#FFFFFF] border border-[#E4E4E7] hover:border-[#D4D4D8] hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(0,0,0,0.06)] rounded-[10px] p-6 flex flex-col justify-between gap-5 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]">
+    <article className="w-[320px] sm:w-[370px] shrink-0 bg-[#FFFFFF] border border-[#E4E4E7] hover:border-[#D4D4D8] hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(0,0,0,0.06)] rounded-[10px] p-6 flex flex-col justify-between gap-5 transition-[transform,border-color,box-shadow] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] [contain:layout_paint_style]">
       <div className="flex flex-col gap-3">
         <div
           className="flex items-center gap-0.5 text-[#F59E0B]"
@@ -96,7 +96,7 @@ export function ReviewsSection({ onOpenAllReviews }: ReviewsSectionProps) {
         </Magnetic>
       </div>
 
-      <div data-motion="fade-up" className="reviews-marquee-wrap relative w-full overflow-hidden">
+      <div data-motion="fade-up" className="reviews-marquee-wrap relative w-full overflow-hidden [contain:layout_paint_style]">
         <div
           aria-hidden="true"
           className="pointer-events-none hidden sm:block absolute inset-y-0 left-0 w-20 z-10 bg-gradient-to-r from-[#FFFFFF] to-transparent"

@@ -24,7 +24,7 @@ export function TrustStrip() {
       data-motion="fade-up"
       className="bg-[#FFFFFF] text-[#111113] border-b border-[#E4E4E7] overflow-hidden"
     >
-      <div className="trust-marquee-wrap relative w-full overflow-hidden py-4 sm:py-5">
+      <div className="trust-marquee-wrap relative w-full overflow-hidden py-4 sm:py-5 [contain:layout_paint_style]">
         <div
           className="flex w-max animate-trust-marquee"
           style={inView ? undefined : { animationPlayState: 'paused' }}

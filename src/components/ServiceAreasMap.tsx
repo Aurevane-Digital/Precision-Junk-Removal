@@ -10,10 +10,11 @@ import {
   useMap,
   useMapsLibrary,
 } from '@vis.gl/react-google-maps';
-import { ArrowRight, LocateFixed, MapPin, Phone } from 'lucide-react';
+import { ArrowRight, ExternalLink, LocateFixed, MapPin, Phone } from 'lucide-react';
 import { BRAND, SERVICE_CITIES, ServiceCity } from '../data/siteData';
 
 const ATTRIBUTION_ID = 'gmp_mcp_codeassist_v1_aistudio';
+const FALLBACK_MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Northwest+Arkansas';
 const CACHE_STORAGE_KEY = 'pjr_nwa_service_area_places_v1';
 // Per Google Maps Platform Service Specific Terms, lat/lng values cached at most 30 days.
 const CACHE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -223,7 +224,7 @@ function ServiceAreaMapViewport({
   const markersByCityRef = useRef<Record<string, google.maps.marker.AdvancedMarkerElement | null>>({});
   const [activeAnchor, setActiveAnchor] =
     useState<google.maps.marker.AdvancedMarkerElement | null>(null);
-  const hasFittedInitialRef = useRef(false);
+  const lastFittedCountRef = useRef(0);
 
   const cityMetaByName = useMemo(() => {
     const dict: Record<string, ServiceCity> = {};
@@ -265,10 +266,12 @@ function ServiceAreaMapViewport({
   }, [map, coverage.center, coverage.radiusMeters]);
 
   useEffect(() => {
-    if (!map || hasFittedInitialRef.current) return;
-    hasFittedInitialRef.current = true;
-    fitCoverage();
-  }, [map, fitCoverage]);
+    if (!map || selectedCityName) return;
+    if (locations.length > lastFittedCountRef.current) {
+      lastFittedCountRef.current = locations.length;
+      fitCoverage();
+    }
+  }, [map, locations.length, selectedCityName, fitCoverage]);
 
   useEffect(() => {
     if (fitSignal > 0) {
@@ -412,6 +415,30 @@ function InnerMapLoader({
     promise: Promise<ResolvedCityLocation[]>;
   } | null>(null);
 
+  // Stop infinite spinner if auth/quota fails or the Maps SDK never loads on the live host.
+  useEffect(() => {
+    const onQuotaOrAuthFailure = () => {
+      setLocations((prev) => {
+        if (prev.length === 0) {
+          setErrorState('quota');
+          setLoading(false);
+        }
+        return prev;
+      });
+    };
+    window.addEventListener('gmp-quota-exceeded', onQuotaOrAuthFailure);
+    return () => window.removeEventListener('gmp-quota-exceeded', onQuotaOrAuthFailure);
+  }, []);
+
+  useEffect(() => {
+    if (placesLibrary || locations.length > 0 || errorState !== 'none') return;
+    const timeoutId = window.setTimeout(() => {
+      setErrorState('failed');
+      setLoading(false);
+    }, 8000);
+    return () => window.clearTimeout(timeoutId);
+  }, [placesLibrary, locations.length, errorState]);
+
   useEffect(() => {
     if (!placesLibrary) return;
     if (lastFetchedKeyRef.current === cityListKey) return;
@@ -433,42 +460,63 @@ function InnerMapLoader({
     const runLookup = async (): Promise<ResolvedCityLocation[]> => {
       const nextCache: LocationCacheMap = { ...cached };
       let quotaHit = false;
-      const results = await Promise.all(
-        missingCities.map(async (city) => {
-          try {
-            const response = await placesLibrary.Place.searchByText({
-              textQuery: `${city.name}, Arkansas, USA`,
-              fields: ['id', 'location', 'displayName'],
-              maxResultCount: 1,
-              language: 'en',
-              region: 'US',
-              internalUsageAttributionIds: [ATTRIBUTION_ID],
-            });
-            const place = response.places?.[0];
-            if (!place?.location) return null;
-            return {
-              name: city.name,
-              placeId: place.id ?? city.name,
-              lat: place.location.lat(),
-              lng: place.location.lng(),
-              cachedAt: Date.now(),
-            } satisfies ResolvedCityLocation;
-          } catch (err) {
-            if (isQuotaError(err)) {
-              quotaHit = true;
-            }
-            console.error(`Failed to resolve service area "${city.name}":`, err);
-            return null;
-          }
-        })
-      );
 
-      for (const entry of results) {
-        if (entry) {
-          nextCache[entry.name] = entry;
+      // Batch in pairs with a short pause to prevent burst 429 rate-limits
+      // on fresh live-link visitors while progressively displaying pins.
+      const batchSize = 2;
+      for (let i = 0; i < missingCities.length; i += batchSize) {
+        if (quotaHit) break;
+        const batch = missingCities.slice(i, i + batchSize);
+        const results = await Promise.all(
+          batch.map(async (city) => {
+            try {
+              const response = await placesLibrary.Place.searchByText({
+                textQuery: `${city.name}, AR`,
+                fields: ['displayName', 'location'],
+                maxResultCount: 1,
+                language: 'en-US',
+                region: 'us',
+              });
+              const place = response.places?.[0];
+              if (!place?.location) return null;
+              return {
+                name: city.name,
+                placeId: place.id ?? city.name,
+                lat: place.location.lat(),
+                lng: place.location.lng(),
+                cachedAt: Date.now(),
+              } satisfies ResolvedCityLocation;
+            } catch (err) {
+              if (isQuotaError(err)) {
+                quotaHit = true;
+              }
+              console.error(`Failed to resolve service area "${city.name}":`, err);
+              return null;
+            }
+          })
+        );
+
+        let updated = false;
+        for (const entry of results) {
+          if (entry) {
+            nextCache[entry.name] = entry;
+            updated = true;
+          }
+        }
+        if (updated) {
+          writeLocationCache(nextCache);
+          if (!cancelled) {
+            const partial = SERVICE_CITIES.map((c) => nextCache[c.name]).filter(
+              (entry): entry is ResolvedCityLocation => Boolean(entry)
+            );
+            setLocations(partial);
+          }
+        }
+
+        if (i + batchSize < missingCities.length && !quotaHit) {
+          await new Promise((resolve) => window.setTimeout(resolve, 120));
         }
       }
-      writeLocationCache(nextCache);
 
       const resolvedList = SERVICE_CITIES.map((c) => nextCache[c.name]).filter(
         (entry): entry is ResolvedCityLocation => Boolean(entry)
@@ -547,16 +595,27 @@ function InnerMapLoader({
                 : 'Could not load the interactive map right now'}
             </p>
             <p className="font-body text-[13.5px] text-[#52525B] max-w-sm">
-              We still cover all {SERVICE_CITIES.length} cities across Benton &amp; Washington
-              Counties. Pick a city from the list or call dispatch.
+              We cover all {SERVICE_CITIES.length} cities across Benton &amp; Washington Counties.
+              Pick a city from the list, view the area in Google Maps, or call dispatch.
             </p>
-            <a
-              href={BRAND.phoneHref}
-              className="mt-1 inline-flex items-center gap-2 font-body text-[14px] font-semibold text-[#DC2626] hover:text-[#B91C1C] transition-colors"
-            >
-              <Phone className="w-4 h-4" aria-hidden="true" />
-              {BRAND.phoneDisplay}
-            </a>
+            <div className="mt-1 flex flex-wrap items-center justify-center gap-3">
+              <a
+                href={FALLBACK_MAPS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-[7px] bg-[#141416] hover:bg-[#27272A] px-4 py-2 font-body text-[13.5px] font-medium text-white transition-colors"
+              >
+                <span>Open in Google Maps</span>
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+              <a
+                href={BRAND.phoneHref}
+                className="inline-flex items-center gap-1.5 font-body text-[14px] font-semibold text-[#DC2626] hover:text-[#B91C1C] transition-colors"
+              >
+                <Phone className="w-4 h-4" aria-hidden="true" />
+                {BRAND.phoneDisplay}
+              </a>
+            </div>
           </div>
         )}
       </div>
@@ -597,28 +656,122 @@ function InnerMapLoader({
 
 export function ServiceAreasMap(props: ServiceAreasMapProps) {
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [readyToPreload, setReadyToPreload] = useState(false);
+  const [apiLoadFailed, setApiLoadFailed] = useState(false);
+
+  // Preload Google Maps automatically right after landing once the main thread
+  // is idle (or immediately when scrolling toward Service Areas) so the hero video
+  // and first mobile swipe stay completely stutter-free while the map loads ahead of time.
+  useEffect(() => {
+    if (!apiKey || readyToPreload) return;
+    let cancelled = false;
+    const activate = () => {
+      if (!cancelled) setReadyToPreload(true);
+    };
+
+    const idleWin = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    let idleId: number | undefined;
+    let timerId: number | undefined;
+
+    if (typeof idleWin.requestIdleCallback === 'function') {
+      idleId = idleWin.requestIdleCallback(activate, { timeout: 1200 });
+    } else {
+      timerId = window.setTimeout(activate, 700);
+    }
+
+    let observer: IntersectionObserver | undefined;
+    const el = hostRef.current;
+    if (el && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            activate();
+            observer?.disconnect();
+          }
+        },
+        { rootMargin: '900px 0px' }
+      );
+      observer.observe(el);
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleId !== undefined && typeof idleWin.cancelIdleCallback === 'function') {
+        idleWin.cancelIdleCallback(idleId);
+      }
+      if (timerId !== undefined) {
+        window.clearTimeout(timerId);
+      }
+      observer?.disconnect();
+    };
+  }, [apiKey, readyToPreload]);
 
   return (
-    <div className="h-full">
-      {!apiKey ? (
-        <div className="bg-[#F4F4F5] border border-[#E4E4E7] rounded-[10px] h-[360px] sm:h-[420px] lg:h-[440px] flex flex-col items-center justify-center gap-3 px-6 text-center">
-          <MapPin className="w-7 h-7 text-[#DC2626]" aria-hidden="true" />
-          <p className="font-body text-[15px] font-semibold text-[#111113]">
-            Interactive map not configured yet
-          </p>
-          <p className="font-body text-[13.5px] text-[#52525B] max-w-sm">
-            Enable Google Maps to view all pinned Northwest Arkansas cities and our service radius.
-          </p>
+    <div ref={hostRef} className="h-full">
+      {!apiKey || apiLoadFailed ? (
+        <div className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-[10px] overflow-hidden flex flex-col h-full">
+          <div className="w-full h-[360px] sm:h-[420px] lg:h-auto lg:flex-1 lg:min-h-[440px] bg-[#F4F4F5] flex flex-col items-center justify-center gap-3 px-6 text-center">
+            <MapPin className="w-7 h-7 text-[#DC2626]" aria-hidden="true" />
+            <p className="font-body text-[15px] font-semibold text-[#111113]">
+              Northwest Arkansas Service Area
+            </p>
+            <p className="font-body text-[13.5px] text-[#52525B] max-w-sm">
+              We serve all {SERVICE_CITIES.length} primary cities across Benton &amp; Washington
+              Counties.
+            </p>
+            <a
+              href={FALLBACK_MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1 inline-flex items-center gap-1.5 rounded-[7px] bg-[#141416] hover:bg-[#27272A] px-4 py-2 font-body text-[13.5px] font-medium text-white transition-colors"
+            >
+              <span>Open in Google Maps</span>
+              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+          </div>
+          <div className="px-4 sm:px-5 py-3 border-t border-[#E4E4E7] bg-[#FFFFFF] flex items-center gap-2.5 text-[13px] font-body text-[#52525B]">
+            <span
+              className="inline-block w-3 h-3 rounded-full border-2 border-[#DC2626] bg-[#DC2626]/15 shrink-0"
+              aria-hidden="true"
+            />
+            <span>Benton &amp; Washington Counties</span>
+          </div>
         </div>
-      ) : (
+      ) : readyToPreload ? (
         <APIProvider
           apiKey={apiKey}
           libraries={['places', 'marker']}
           language="en"
-          region="US"
+          region="us"
+          authReferrerPolicy="origin"
+          onError={(err) => {
+            console.error('Google Maps API failed to load:', err);
+            setApiLoadFailed(true);
+          }}
         >
           <InnerMapLoader {...props} />
         </APIProvider>
+      ) : (
+        <div className="bg-[#FFFFFF] border border-[#E4E4E7] rounded-[10px] overflow-hidden flex flex-col h-full">
+          <div className="w-full h-[360px] sm:h-[420px] lg:h-auto lg:flex-1 lg:min-h-[440px] bg-[#F4F4F5] flex flex-col items-center justify-center gap-3 px-6 text-center">
+            <div className="w-8 h-8 rounded-full border-2 border-[#D4D4D8] border-t-[#DC2626] animate-spin" />
+            <p className="font-body text-[14px] text-[#52525B]">
+              Loading Northwest Arkansas service map...
+            </p>
+          </div>
+          <div className="px-4 sm:px-5 py-3 border-t border-[#E4E4E7] bg-[#FFFFFF] flex items-center gap-2.5 text-[13px] font-body text-[#52525B]">
+            <span
+              className="inline-block w-3 h-3 rounded-full border-2 border-[#DC2626] bg-[#DC2626]/15 shrink-0"
+              aria-hidden="true"
+            />
+            <span>Benton &amp; Washington Counties</span>
+          </div>
+        </div>
       )}
     </div>
   );

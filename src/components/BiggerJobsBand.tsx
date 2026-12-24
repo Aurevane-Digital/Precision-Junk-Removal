@@ -9,11 +9,11 @@ interface BiggerJobsBandProps {
 export function BiggerJobsBand({ onRequestEquipmentQuote }: BiggerJobsBandProps) {
   return (
     <section className="relative bg-[#0B0B0D] overflow-hidden border-b border-[#27272A]">
-      <div data-motion="parallax-media" className="absolute inset-0 z-0">
+      <div data-motion="parallax-media" className="absolute inset-0 z-0 [contain:layout_paint_style]">
         <BackgroundVideo
           className="w-full h-full object-cover object-center"
           pauseWhenOffscreen
-          preload="metadata"
+          preload="none"
         />
       </div>
 
