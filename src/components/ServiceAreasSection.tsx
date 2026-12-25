@@ -21,11 +21,14 @@ export function ServiceAreasSection({
       className="bg-[#F4F4F5] text-[#111113] py-16 sm:py-24 border-b border-[#E4E4E7] scroll-mt-20"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        <div data-motion="fade-up" className="mb-10 sm:mb-12 max-w-xl">
-          <h2 className="font-headline text-[36px] leading-[40px] sm:text-[46px] sm:leading-[50px] font-bold uppercase text-[#111113] text-balance">
+        <div className="mb-10 sm:mb-12 max-w-xl">
+          <h2
+            data-motion="split-words"
+            className="font-headline text-[36px] leading-[40px] sm:text-[46px] sm:leading-[50px] font-bold uppercase text-[#111113] text-balance"
+          >
             Serving all of Northwest Arkansas
           </h2>
-          <p className="font-body text-[15px] leading-[23px] text-[#52525B] mt-2">
+          <p data-motion="fade-up" className="font-body text-[15px] leading-[23px] text-[#52525B] mt-2">
             Explore our{' '}
             <span
               data-motion="counter"
@@ -38,12 +41,9 @@ export function ServiceAreasSection({
           </p>
         </div>
 
-        <div
-          data-motion="stagger-group"
-          className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
-        >
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Interactive Google Map */}
-          <div data-motion="stagger-item" className="lg:col-span-7">
+          <div data-motion="slide-left" className="lg:col-span-7">
             <ServiceAreasMap
               selectedCityName={selectedMapCity}
               onSelectCityPin={setSelectedMapCity}
@@ -53,7 +53,7 @@ export function ServiceAreasSection({
 
           {/* Charcoal Summary + City Directory */}
           <div
-            data-motion="stagger-item"
+            data-motion="slide-right"
             className="lg:col-span-5 flex flex-col gap-6"
           >
             <div className="bg-[#141416] text-[#FAFAFA] rounded-[10px] p-6 sm:p-7 flex flex-col justify-between gap-5">

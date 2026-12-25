@@ -27,6 +27,7 @@ export default function App() {
   const [activeGalleryIndex, setActiveGalleryIndex] = useState<number | null>(null);
   const [reviewsModalOpen, setReviewsModalOpen] = useState(false);
   const [pastHero, setPastHero] = useState(false);
+  const [halfwayHero, setHalfwayHero] = useState(false);
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
 
   useEffect(() => {
@@ -37,21 +38,36 @@ export default function App() {
 
   useEffect(() => {
     const heroEl = document.getElementById('hero');
-    if (!heroEl || typeof IntersectionObserver === 'undefined') {
-      const handleScroll = () => setPastHero(window.scrollY > 460);
-      handleScroll();
-      window.addEventListener('scroll', handleScroll, { passive: true });
-      return () => window.removeEventListener('scroll', handleScroll);
-    }
+    let heroHeight = heroEl ? heroEl.offsetHeight : 600;
+    let rafId: number | null = null;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setPastHero(!entry.isIntersecting);
-      },
-      { threshold: 0.08 }
-    );
-    observer.observe(heroEl);
-    return () => observer.disconnect();
+    const updateThresholds = () => {
+      rafId = null;
+      const y = window.scrollY;
+      setHalfwayHero(y >= heroHeight * 0.5);
+      setPastHero(y >= heroHeight * 0.92);
+    };
+
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateThresholds);
+      }
+    };
+
+    const onResize = () => {
+      if (heroEl) heroHeight = heroEl.offsetHeight;
+      updateThresholds();
+    };
+
+    updateThresholds();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+    };
   }, []);
 
   const scrollToQuote = useCallback(() => {
@@ -107,7 +123,7 @@ export default function App() {
         </div>
       )}
       <SiteMotionController />
-      <Header pastHero={pastHero} />
+      <Header pastHero={pastHero} showLogo={halfwayHero} />
 
       <main id="top">
         <Hero onJumpToQuote={scrollToQuote} />

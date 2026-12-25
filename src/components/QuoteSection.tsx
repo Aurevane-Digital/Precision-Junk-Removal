@@ -137,7 +137,7 @@ export function QuoteSection({
       <div className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
         {/* Left Column: Clean modern white quote card */}
         <div
-          data-motion="fade-up"
+          data-motion="slide-left"
           className="lg:col-span-6 bg-[#FFFFFF] text-[#111113] rounded-[10px] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.45)] border border-white/10"
         >
           <div className="px-6 sm:px-8 pt-6 sm:pt-7 pb-5 border-b border-[#E4E4E7]">
@@ -333,7 +333,7 @@ export function QuoteSection({
         {/* Right Column: Clean editorial summary & direct contact */}
         <div data-motion="stagger-group" className="lg:col-span-6 flex flex-col items-start gap-6">
           <h2
-            data-motion="stagger-item"
+            data-motion="split-words"
             className="font-headline text-[38px] leading-[42px] sm:text-[50px] sm:leading-[54px] font-bold uppercase text-[#FAFAFA] text-balance"
           >
             Tell us about <span className="text-[#DC2626]">your job.</span>

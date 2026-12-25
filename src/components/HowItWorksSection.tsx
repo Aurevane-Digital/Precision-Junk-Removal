@@ -29,11 +29,17 @@ export function HowItWorksSection() {
       className="bg-[#0B0B0D] text-[#FAFAFA] py-16 sm:py-24 border-b border-[#27272A] scroll-mt-20"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        <div data-motion="fade-up" className="mb-10 sm:mb-12 max-w-xl">
-          <h2 className="font-headline text-[36px] leading-[40px] sm:text-[46px] sm:leading-[50px] font-bold uppercase text-[#FAFAFA]">
+        <div className="mb-10 sm:mb-12 max-w-xl">
+          <h2
+            data-motion="split-words"
+            className="font-headline text-[36px] leading-[40px] sm:text-[46px] sm:leading-[50px] font-bold uppercase text-[#FAFAFA]"
+          >
             How it works
           </h2>
-          <p className="font-body text-[15px] leading-[23px] text-[#A1A1AA] mt-2">
+          <p
+            data-motion="fade-up"
+            className="font-body text-[15px] leading-[23px] text-[#A1A1AA] mt-2"
+          >
             No guessing or hidden dump fees — just three quick steps from photo to cleared space.
           </p>
         </div>

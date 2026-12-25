@@ -166,13 +166,75 @@
   animation: slide-fade-in 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-drawer-in {
+  animation: drawer-in 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Subtle architectural light-sweep on primary and dark buttons (desktop pointer only) */
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary,
+  .btn-dark,
+  .btn-light {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary::before,
+  .btn-dark::before,
+  .btn-light::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      115deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.22) 50%,
+      transparent 80%
+    );
+    transform: translateX(-130%);
+    transition: transform 620ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .btn-light::before {
+    background: linear-gradient(
+      115deg,
+      transparent 20%,
+      rgba(17, 17, 19, 0.08) 50%,
+      transparent 80%
+    );
+  }
+
+  .btn-primary:hover::before,
+  .btn-dark:hover::before,
+  .btn-light:hover::before {
+    transform: translateX(130%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-modal-backdrop,
   .animate-modal-surface,
-  .animate-slide-fade {
+  .animate-slide-fade,
+  .animate-drawer-in {
     animation: none;
   }
-  .nav-link-underline::after {
+  .nav-link-underline::after,
+  .btn-primary::before,
+  .btn-dark::before,
+  .btn-light::before {
     transition: none;
   }
 }
+

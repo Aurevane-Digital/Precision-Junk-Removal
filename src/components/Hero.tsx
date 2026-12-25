@@ -5,6 +5,12 @@ import { ArrowRight, Phone } from 'lucide-react';
 import { BRAND } from '../data/siteData';
 import { BackgroundVideo } from './BackgroundVideo';
 import { Magnetic } from './Magnetic';
+import {
+  MOTION_EASE,
+  isFinePointer as checkFinePointer,
+  prefersReducedMotion,
+  splitWordsIntoSpans,
+} from '../lib/motion';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,34 +22,34 @@ export function Hero({ onJumpToQuote }: HeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const copyRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion() || !sectionRef.current) return;
 
-    if (prefersReduced || !sectionRef.current) return;
+    const finePointer = checkFinePointer();
+    let revertCopySplit: (() => void) | null = null;
+    let cleanupMouse: (() => void) | null = null;
 
     const ctx = gsap.context(() => {
-      const isFinePointer = window.matchMedia('(pointer: fine)').matches;
-
-      // Swift cinematic zoom-out & scroll parallax strictly on desktop pointers
-      // so mobile hardware video decoders stay 100% stutter-free
-      if (bgRef.current && isFinePointer) {
+      // Desktop: cinematic expanding mask + slow zoom-out + scroll parallax
+      if (bgRef.current && finePointer) {
         gsap.fromTo(
           bgRef.current,
-          { scale: 1.07, force3D: true },
+          { scale: 1.09, clipPath: 'inset(3% 2.5% 3% 2.5% round 10px)', force3D: true },
           {
             scale: 1.01,
-            duration: 1.1,
-            ease: 'expo.out',
+            clipPath: 'inset(0% 0% 0% 0% round 0px)',
+            duration: 1.15,
+            ease: MOTION_EASE.expoOut,
             force3D: true,
+            clearProps: 'clipPath',
           }
         );
 
         gsap.to(bgRef.current, {
-          yPercent: 10,
-          ease: 'none',
+          yPercent: 12,
+          ease: MOTION_EASE.none,
           force3D: true,
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -54,44 +60,70 @@ export function Hero({ onJumpToQuote }: HeroProps) {
         });
       }
 
-      // Snappy staggered entrance timeline for logo, tagline, and CTAs
-      const tl = gsap.timeline({ defaults: { ease: 'expo.out', force3D: true } });
+      // Coordinated cinematic entrance timeline
+      const tl = gsap.timeline({ defaults: { ease: MOTION_EASE.expoOut, force3D: true } });
+
       tl.from('[data-hero="logo"]', {
-        y: 18,
+        y: finePointer ? 24 : 14,
         opacity: 0,
-        scale: 0.96,
-        duration: 0.6,
+        scale: finePointer ? 0.94 : 0.98,
+        duration: finePointer ? 0.72 : 0.45,
         clearProps: 'transform,opacity',
-      })
-        .from(
+      });
+
+      if (copyRef.current && finePointer) {
+        const split = splitWordsIntoSpans(copyRef.current);
+        revertCopySplit = split.revert;
+        if (split.words.length > 0) {
+          tl.from(
+            split.words,
+            {
+              yPercent: 110,
+              opacity: 0,
+              duration: 0.56,
+              stagger: 0.028,
+              ease: MOTION_EASE.expoOut,
+              clearProps: 'transform,opacity',
+              onComplete: () => {
+                split.revert();
+                revertCopySplit = null;
+              },
+            },
+            '-=0.46'
+          );
+        }
+      } else {
+        tl.from(
           '[data-hero="copy"]',
-          {
-            y: 14,
-            opacity: 0,
-            duration: 0.48,
-            clearProps: 'transform,opacity',
-          },
-          '-=0.46'
-        )
-        .from(
-          '[data-hero="cta"]',
           {
             y: 12,
             opacity: 0,
-            duration: 0.42,
-            stagger: 0.04,
-            ease: 'power3.out',
+            duration: 0.38,
             clearProps: 'transform,opacity',
           },
-          '-=0.36'
+          '-=0.32'
         );
+      }
 
-      // Desktop-only scroll drift & fade on hero foreground
-      if (contentRef.current && isFinePointer) {
+      tl.from(
+        '[data-hero="cta"]',
+        {
+          y: finePointer ? 16 : 10,
+          opacity: 0,
+          duration: finePointer ? 0.5 : 0.35,
+          stagger: 0.055,
+          ease: MOTION_EASE.quartOut,
+          clearProps: 'transform,opacity',
+        },
+        '-=0.36'
+      );
+
+      // Desktop-only scroll exit drift & subtle mouse-responsive layered depth
+      if (contentRef.current && finePointer) {
         gsap.to(contentRef.current, {
-          y: -32,
-          opacity: 0.2,
-          ease: 'none',
+          y: -38,
+          opacity: 0.16,
+          ease: MOTION_EASE.none,
           force3D: true,
           scrollTrigger: {
             trigger: sectionRef.current,
@@ -101,9 +133,37 @@ export function Hero({ onJumpToQuote }: HeroProps) {
           },
         });
       }
+
+      if (finePointer && sectionRef.current && bgRef.current && contentRef.current) {
+        const heroEl = sectionRef.current;
+        const moveBgX = gsap.quickTo(bgRef.current, 'x', { duration: 0.7, ease: 'power3.out' });
+        const moveFgX = gsap.quickTo(contentRef.current, 'x', { duration: 0.6, ease: 'power3.out' });
+
+        const onMouseMove = (event: MouseEvent) => {
+          const nx = event.clientX / window.innerWidth - 0.5;
+          moveBgX(-nx * 14);
+          moveFgX(nx * 8);
+        };
+
+        const onMouseLeave = () => {
+          moveBgX(0);
+          moveFgX(0);
+        };
+
+        heroEl.addEventListener('mousemove', onMouseMove, { passive: true });
+        heroEl.addEventListener('mouseleave', onMouseLeave);
+        cleanupMouse = () => {
+          heroEl.removeEventListener('mousemove', onMouseMove);
+          heroEl.removeEventListener('mouseleave', onMouseLeave);
+        };
+      }
     }, sectionRef);
 
-    return () => ctx.revert();
+    return () => {
+      cleanupMouse?.();
+      ctx.revert();
+      revertCopySplit?.();
+    };
   }, []);
 
   return (
@@ -140,14 +200,13 @@ export function Hero({ onJumpToQuote }: HeroProps) {
 
         <h1 className="sr-only">Precision Junk Removal — Northwest Arkansas</h1>
 
-        <div className="overflow-hidden">
-          <p
-            data-hero="copy"
-            className="font-body text-base sm:text-[17px] leading-[1.55] font-medium text-[#FFFFFF] max-w-xl text-balance [text-shadow:0_2px_12px_rgba(0,0,0,0.75)]"
-          >
-            Junk removal in Bentonville, Rogers, Bella Vista and all of Northwest Arkansas
-          </p>
-        </div>
+        <p
+          ref={copyRef}
+          data-hero="copy"
+          className="font-body text-base sm:text-[17px] leading-[1.55] font-medium text-[#FFFFFF] max-w-xl text-balance [text-shadow:0_2px_12px_rgba(0,0,0,0.75)]"
+        >
+          Junk removal in Bentonville, Rogers, Bella Vista and all of Northwest Arkansas
+        </p>
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <div data-hero="cta">

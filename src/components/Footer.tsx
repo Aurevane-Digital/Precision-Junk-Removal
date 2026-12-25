@@ -7,8 +7,11 @@ export function Footer() {
       id="contact"
       className="bg-[#0B0B0D] text-[#FAFAFA] pt-14 pb-24 md:py-16 border-t border-[#27272A] scroll-mt-20"
     >
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[#27272A]">
-        <div className="md:col-span-5 flex flex-col gap-4">
+      <div
+        data-motion="stagger-group"
+        className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[#27272A]"
+      >
+        <div data-motion="stagger-item" className="md:col-span-5 flex flex-col gap-4">
           <a href="#top" className="inline-block w-fit" aria-label={BRAND.name}>
             <img
               src={BRAND.logoUrl}
@@ -23,7 +26,7 @@ export function Footer() {
           </p>
         </div>
 
-        <div className="md:col-span-3 flex flex-col gap-3">
+        <div data-motion="stagger-item" className="md:col-span-3 flex flex-col gap-3">
           <h3 className="font-body text-[13px] font-semibold text-[#FAFAFA]">Pages</h3>
           <ul className="flex flex-col gap-2">
             {NAV_LINKS.map((link) => (
@@ -39,7 +42,7 @@ export function Footer() {
           </ul>
         </div>
 
-        <div className="md:col-span-4 flex flex-col gap-3">
+        <div data-motion="stagger-item" className="md:col-span-4 flex flex-col gap-3">
           <h3 className="font-body text-[13px] font-semibold text-[#FAFAFA]">Contact</h3>
           <ul className="flex flex-col gap-2.5">
             <li className="flex items-center gap-2.5">

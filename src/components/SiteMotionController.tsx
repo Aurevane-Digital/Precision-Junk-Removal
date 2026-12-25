@@ -1,86 +1,264 @@
 import { useEffect } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import {
+  MOTION_EASE,
+  isFinePointer as checkFinePointer,
+  prefersReducedMotion,
+  splitWordsIntoSpans,
+} from '../lib/motion';
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
 
 export function SiteMotionController() {
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion()) return;
 
-    if (prefersReduced) return;
+    const revertCallbacks: Array<() => void> = [];
+    const finePointer = checkFinePointer();
 
     const ctx = gsap.context(() => {
-      const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+      // 1. Scroll-linked hairline reading progress bar in the navbar
+      const progressEl = document.querySelector<HTMLElement>('[data-motion="scroll-progress"]');
+      if (progressEl) {
+        gsap.fromTo(
+          progressEl,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: MOTION_EASE.none,
+            transformOrigin: 'left center',
+            force3D: true,
+            scrollTrigger: {
+              trigger: document.body,
+              start: 'top top',
+              end: 'bottom bottom',
+              scrub: 0.15,
+            },
+          }
+        );
+      }
 
-      // 1. Snappy GPU-composited fade-up reveals firing immediately on viewport entry
-      gsap.utils.toArray<HTMLElement>('[data-motion="fade-up"]').forEach((el) => {
-        gsap.from(el, {
-          y: isFinePointer ? 18 : 12,
+      // 2. Masked word-by-word editorial headline reveals (desktop) / crisp fade-up (mobile)
+      gsap.utils.toArray<HTMLElement>('[data-motion="split-words"]').forEach((el) => {
+        if (!finePointer) {
+          gsap.from(el, {
+            y: 12,
+            opacity: 0,
+            duration: 0.36,
+            ease: MOTION_EASE.quartOut,
+            force3D: true,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 96%',
+              once: true,
+              fastScrollEnd: true,
+            },
+          });
+          return;
+        }
+
+        const split = splitWordsIntoSpans(el);
+        revertCallbacks.push(split.revert);
+        if (!split.words.length) return;
+
+        gsap.from(split.words, {
+          yPercent: 108,
           opacity: 0,
-          duration: isFinePointer ? 0.45 : 0.34,
-          ease: 'power3.out',
+          duration: 0.62,
+          stagger: 0.032,
+          ease: MOTION_EASE.expoOut,
           force3D: true,
           clearProps: 'transform,opacity',
           scrollTrigger: {
             trigger: el,
-            start: 'top 98%',
+            start: 'top 94%',
             once: true,
             fastScrollEnd: true,
+          },
+          onComplete: () => {
+            split.revert();
           },
         });
       });
 
-      // 2. Single-pass GPU staggered card & item groups (zero clip-path repaint lag)
-      gsap.utils.toArray<HTMLElement>('[data-motion="stagger-group"]').forEach((group) => {
-        const items = group.querySelectorAll<HTMLElement>('[data-motion="stagger-item"]');
-        if (!items.length) return;
-        gsap.from(items, {
-          y: isFinePointer ? 16 : 12,
-          opacity: 0,
-          ...(isFinePointer ? { scale: 0.985 } : {}),
-          duration: isFinePointer ? 0.42 : 0.34,
-          stagger: isFinePointer ? 0.04 : 0.025,
-          ease: 'power3.out',
-          force3D: true,
-          clearProps: 'transform,opacity',
-          scrollTrigger: {
-            trigger: group,
-            start: 'top 98%',
-            once: true,
-            fastScrollEnd: true,
-          },
-        });
-      });
+      // 3. Architectural clip-path image reveals + subtle inner scale settle (desktop)
+      if (finePointer) {
+        gsap.utils.toArray<HTMLElement>('[data-motion="clip-image"]').forEach((frame, idx) => {
+          const inner = frame.querySelector<HTMLElement>('[data-motion="clip-inner"]');
+          const groupParent = frame.closest('[data-motion="stagger-group"]');
+          const siblingIndex = groupParent
+            ? Array.from(groupParent.querySelectorAll('[data-motion="clip-image"]')).indexOf(frame)
+            : idx;
+          const delay = Math.min(Math.max(siblingIndex, 0) * 0.06, 0.28);
 
-      // 3. Lightweight continuous parallax strictly on desktop (skips touch/mobile for zero lag)
-      if (isFinePointer) {
-        gsap.utils.toArray<HTMLElement>('[data-motion="parallax-media"]').forEach((el) => {
-          const section = el.closest('section');
-          if (!section) return;
+          gsap.fromTo(
+            frame,
+            { clipPath: 'inset(100% 0% 0% 0%)' },
+            {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              duration: 0.78,
+              delay,
+              ease: MOTION_EASE.expoOut,
+              clearProps: 'clipPath',
+              scrollTrigger: {
+                trigger: frame,
+                start: 'top 94%',
+                once: true,
+                fastScrollEnd: true,
+              },
+            }
+          );
+
+          if (inner) {
+            gsap.fromTo(
+              inner,
+              { scale: 1.12, force3D: true },
+              {
+                scale: 1,
+                duration: 0.92,
+                delay,
+                ease: MOTION_EASE.expoOut,
+                force3D: true,
+                clearProps: 'transform',
+                scrollTrigger: {
+                  trigger: frame,
+                  start: 'top 94%',
+                  once: true,
+                  fastScrollEnd: true,
+                },
+              }
+            );
+          }
+        });
+      }
+
+      // 4. Subtle scroll-linked vertical parallax inside card image frames (desktop only)
+      if (finePointer) {
+        gsap.utils.toArray<HTMLElement>('[data-motion="scrub-img"]').forEach((el) => {
           gsap.fromTo(
             el,
-            { yPercent: -4, scale: 1.08, force3D: true },
+            { yPercent: -4, scale: 1.09, force3D: true },
             {
               yPercent: 4,
-              scale: 1.08,
-              ease: 'none',
+              scale: 1.09,
+              ease: MOTION_EASE.none,
               force3D: true,
               scrollTrigger: {
-                trigger: section,
+                trigger: el.closest('[data-motion="clip-image"]') || el.parentElement || el,
                 start: 'top bottom',
                 end: 'bottom top',
-                scrub: 0.2,
+                scrub: 0.25,
               },
             }
           );
         });
       }
 
-      // 4. Scroll-scrubbed process progress line
+      // 5. Snappy GPU-composited fade-up reveals
+      gsap.utils.toArray<HTMLElement>('[data-motion="fade-up"]').forEach((el) => {
+        gsap.from(el, {
+          y: finePointer ? 20 : 12,
+          opacity: 0,
+          duration: finePointer ? 0.55 : 0.34,
+          ease: MOTION_EASE.quartOut,
+          force3D: true,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 96%',
+            once: true,
+            fastScrollEnd: true,
+          },
+        });
+      });
+
+      // 6. Subtle architectural horizontal slide-ins (desktop) / crisp vertical fades (mobile)
+      gsap.utils.toArray<HTMLElement>('[data-motion="slide-left"]').forEach((el) => {
+        gsap.from(el, {
+          x: finePointer ? -20 : 0,
+          y: finePointer ? 10 : 12,
+          opacity: 0,
+          duration: finePointer ? 0.6 : 0.36,
+          ease: MOTION_EASE.expoOut,
+          force3D: true,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 95%',
+            once: true,
+            fastScrollEnd: true,
+          },
+        });
+      });
+
+      gsap.utils.toArray<HTMLElement>('[data-motion="slide-right"]').forEach((el) => {
+        gsap.from(el, {
+          x: finePointer ? 20 : 0,
+          y: finePointer ? 10 : 12,
+          opacity: 0,
+          duration: finePointer ? 0.6 : 0.36,
+          ease: MOTION_EASE.expoOut,
+          force3D: true,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 95%',
+            once: true,
+            fastScrollEnd: true,
+          },
+        });
+      });
+
+      // 7. Single-pass GPU staggered card & item groups
+      gsap.utils.toArray<HTMLElement>('[data-motion="stagger-group"]').forEach((group) => {
+        const items = group.querySelectorAll<HTMLElement>('[data-motion="stagger-item"]');
+        if (!items.length) return;
+        gsap.from(items, {
+          y: finePointer ? 18 : 12,
+          opacity: 0,
+          ...(finePointer ? { scale: 0.985 } : {}),
+          duration: finePointer ? 0.48 : 0.34,
+          stagger: finePointer ? 0.045 : 0.025,
+          ease: MOTION_EASE.quartOut,
+          force3D: true,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: group,
+            start: 'top 96%',
+            once: true,
+            fastScrollEnd: true,
+          },
+        });
+      });
+
+      // 8. Lightweight continuous section background parallax (desktop only)
+      if (finePointer) {
+        gsap.utils.toArray<HTMLElement>('[data-motion="parallax-media"]').forEach((el) => {
+          const section = el.closest('section');
+          if (!section) return;
+          gsap.fromTo(
+            el,
+            { yPercent: -5, scale: 1.1, force3D: true },
+            {
+              yPercent: 5,
+              scale: 1.1,
+              ease: MOTION_EASE.none,
+              force3D: true,
+              scrollTrigger: {
+                trigger: section,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.25,
+              },
+            }
+          );
+        });
+      }
+
+      // 9. Scroll-scrubbed architectural hairline & process progress indicator
       gsap.utils.toArray<HTMLElement>('[data-motion="process-line"]').forEach((line) => {
         const container = line.closest('section');
         if (!container) return;
@@ -89,20 +267,20 @@ export function SiteMotionController() {
           { scaleX: 0 },
           {
             scaleX: 1,
-            ease: 'none',
+            ease: MOTION_EASE.none,
             transformOrigin: 'left center',
             force3D: true,
             scrollTrigger: {
               trigger: container,
-              start: 'top 92%',
-              end: 'center 58%',
+              start: 'top 90%',
+              end: 'center 56%',
               scrub: 0.2,
             },
           }
         );
       });
 
-      // 5. Snappy animated number counters
+      // 10. Animated number counters
       gsap.utils.toArray<HTMLElement>('[data-motion="counter"]').forEach((el) => {
         const target = Number(el.dataset.target || '0');
         const prefix = el.dataset.prefix || '';
@@ -112,11 +290,11 @@ export function SiteMotionController() {
 
         gsap.to(state, {
           val: target,
-          duration: 0.6,
-          ease: 'power3.out',
+          duration: 0.72,
+          ease: MOTION_EASE.expoOut,
           scrollTrigger: {
             trigger: el,
-            start: 'top 98%',
+            start: 'top 96%',
             once: true,
           },
           onUpdate: () => {
@@ -136,6 +314,7 @@ export function SiteMotionController() {
     return () => {
       window.removeEventListener('load', onLoad);
       ctx.revert();
+      revertCallbacks.forEach((fn) => fn());
     };
   }, []);
 

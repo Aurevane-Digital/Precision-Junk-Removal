@@ -22,7 +22,7 @@ export function BiggerJobsBand({ onRequestEquipmentQuote }: BiggerJobsBandProps)
         className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-28 flex flex-col items-center text-center gap-4"
       >
         <h2
-          data-motion="stagger-item"
+          data-motion="split-words"
           className="font-headline text-[34px] leading-[38px] sm:text-[48px] sm:leading-[52px] font-bold uppercase text-[#FFFFFF] max-w-3xl text-balance [text-shadow:0_2px_16px_rgba(0,0,0,0.75)]"
         >
           Cleanouts, demolition

@@ -61,15 +61,15 @@ export function ReviewsSection({ onOpenAllReviews }: ReviewsSectionProps) {
       id="reviews"
       className="bg-[#FFFFFF] text-[#111113] py-16 sm:py-24 border-b border-[#E4E4E7] overflow-hidden scroll-mt-20"
     >
-      <div
-        data-motion="fade-up"
-        className="max-w-7xl mx-auto px-5 sm:px-8 mb-10 sm:mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4"
-      >
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 mb-10 sm:mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="flex flex-col gap-2 max-w-xl">
-          <h2 className="font-headline text-[36px] leading-[40px] sm:text-[46px] sm:leading-[50px] font-bold uppercase text-[#111113]">
+          <h2
+            data-motion="split-words"
+            className="font-headline text-[36px] leading-[40px] sm:text-[46px] sm:leading-[50px] font-bold uppercase text-[#111113]"
+          >
             Customer reviews
           </h2>
-          <p className="font-body text-[15px] leading-[23px] text-[#52525B]">
+          <p data-motion="fade-up" className="font-body text-[15px] leading-[23px] text-[#52525B]">
             Rated 5 stars across{' '}
             <span
               data-motion="counter"
@@ -81,19 +81,21 @@ export function ReviewsSection({ onOpenAllReviews }: ReviewsSectionProps) {
             reviews from homeowners, property managers, and builders in Northwest Arkansas.
           </p>
         </div>
-        <Magnetic>
-          <button
-            type="button"
-            onClick={onOpenAllReviews}
-            className="group btn-outline-light self-start md:self-auto"
-          >
-            <span>Browse all {REVIEWS.length} reviews</span>
-            <ArrowRight
-              className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
-              aria-hidden="true"
-            />
-          </button>
-        </Magnetic>
+        <div data-motion="fade-up" className="self-start md:self-auto">
+          <Magnetic>
+            <button
+              type="button"
+              onClick={onOpenAllReviews}
+              className="group btn-outline-light"
+            >
+              <span>Browse all {REVIEWS.length} reviews</span>
+              <ArrowRight
+                className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </button>
+          </Magnetic>
+        </div>
       </div>
 
       <div data-motion="fade-up" className="reviews-marquee-wrap relative w-full overflow-hidden [contain:layout_paint_style]">
