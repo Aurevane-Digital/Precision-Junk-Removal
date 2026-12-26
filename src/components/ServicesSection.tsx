@@ -70,6 +70,7 @@ export function ServicesSection({ onSelectService, onJumpToQuote }: ServicesSect
                       src={service.imageUrl}
                       alt={service.imageAlt}
                       fallbackLabel={service.title}
+                      loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-[1.06] transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]"
                     />
                   </div>

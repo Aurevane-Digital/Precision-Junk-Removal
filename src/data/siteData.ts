@@ -9,12 +9,9 @@ export const BRAND = {
   instagramUrl: 'https://www.instagram.com/precisionjunkco?igsh=MW5ycnR5bm1hNnBoNA%3D%3D&utm_source=qr',
   developerName: 'Aurevane Digital',
   developerUrl: 'https://aurevanedigital.vercel.app',
-  logoUrl:
-    'https://lh3.googleusercontent.com/aida/ALJJyrDGG15Nq3dQzjtpEZpBOnGeaTU65FhVeAZ8G5GGuShPDqs8cyCg6GHCFdndn_uouXL17THWEc9H1YAy-hCh4aRnhzNqof7s81tGN_s34ks5f0AWbTUTPgnxT-zteeYqWGCFBxISTduzjWvjcj73tgdgYeGRZXcg9jPPgR8Yf3xHz7e6EfHqz4RM5X9JCFoRYk6XON_Q5E3L7yBMcEVHp85C3Eyh2mtnEDL_XdvfnF8qhun_z58gNbF-142j',
-  heroImageUrl:
-    'https://lh3.googleusercontent.com/aida/ALJJyrBxOUGtmvbsC-wR7aN8U8dtYcocKSFN3Yk8EXNCxD07aYkK5WPBY8GAVD0nNV9UCZRWOSsHUOdVGcigt4eyjo978kB47r5a-h6o93nOMCFoKyCXGU-qeNhmiNXsaQyaglDMOzMp2uGV47YWjbsXQK5r173aIuV4QPR9FZtXvAUtUSrcglN-2yDFlJPkIXS3pfMIMrdND0xZ9Q4cU1XMtH3MLgL2eVtLiCR2V0EhsgEXIdnxN7Fx-p5PHw',
-  biggerJobsImageUrl:
-    'https://lh3.googleusercontent.com/aida/ALJJyrC1lUQClohkQ4NBpsPszUZq9yxXgKBLC1TlFAVsfqw2YpS2k5aGHQIQDlQ17MQOskxC3ekdRkNrG0kUkdSz_8ddoRfEJNpBLZ9eQFDNuxeNYWXgB4HW5Z3-3juClYjaktu4hp9-WFKKCcDSr0l1pxSaa8md-7GNSaIx7gix8lzzKvaKGoey1UqBk-OVZCfuo3Ctp1uzSnR_qJ9_0SZd1unN7-hC3LJiOBla2lQvXo_79_UknrBjHkWhF0Uf4RL9vA',
+  logoUrl: '/assets/logo.png',
+  heroImageUrl: '/assets/hero-bg-poster.jpg',
+  biggerJobsImageUrl: '/src/assets/images/service_equipment_1798288151841.jpg',
   developerLogoUrl:
     'https://lh3.googleusercontent.com/aida/ALJJyrAajR9-g3rcIqCtinnyfmCsX0xCHmmadtueLnor_tehZiW11sOj2xw5FXTZM-zCR-GbnSKB7OcyUQUjoPzBB6rxIUhfWjWvCrBY5j5thPl5gfBUcxIdZLysw-AkQJXCLGMcNyYXklakZKmPqSqhMhe7_VCkxk-wciAi8N5C9mt1NUB-OGHSSWLGOEierU94qiXp_6SH9RXHM-PvvBFgOPnDHKFJCub3AFR_IoR4QQ7QcQFl3VK14QPndC8C',
 };
@@ -66,8 +63,7 @@ export const SERVICES: ServiceItem[] = [
     shortDescription: 'Furniture, appliances, mattresses, garage cleanouts, and estate hauls.',
     fullDescription:
       'We handle the heavy lifting inside and outside your home—removing bulky furniture, worn-out appliances, mattresses, and full garage, attic, or estate cleanouts while sweeping up when the job is done.',
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrDnIBNfDikK0eyyckxiin__QGP4VQ4ZxwOHup8yzCCY-Awt1jTNhpAzHczDzcc6tYIyz7z90KVnKS4B44HUKEjXjKd-uKCEuOPsWCpkgyt9IcNCAAc4FctItL_dnXyX7jc6P5UF2PEjW5g92LkgE3ywKp5wGopLK0B1j5a2dNygTJ9HUsbBQuElHRcNy6t1d5vW7I-wj5_Lijqjgn0i4QlasfZf0QC2Rl8wwMoWa6HU8jpW29NndHg5kXsqsjyx',
+    imageUrl: '/src/assets/images/service_residential_1798288149946.jpg',
     imageAlt: 'Residential junk removal garage cleanout',
     quoteOption: 'Full cleanout',
     includedItems: [
@@ -84,8 +80,7 @@ export const SERVICES: ServiceItem[] = [
     shortDescription: 'Office furniture, retail fixtures, storage bays, and property turnovers.',
     fullDescription:
       'Reliable cleanouts for property managers, contractors, offices, and retail spaces. We work quickly around your schedule to clear suites, warehouses, and rental turnovers with upfront commercial pricing.',
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrC6AHZiuzbR9pCK1e7ugfLLpN7QSeF0-fh3xGJNaGOWFcOq26r9e8CHhhkGnBvo47K5Sd2GK1o00qR5fE6lsdLJ7x0zQ-ockyXoISnqr0WVrvttLXnHYVNuR3zfW7qhKsFkLPVIVRYnphqIGa5egWs_v4HIcIHMAP-TLhMNCNFfAruQUd6U4AnGZmr2baSBlnHRM2zvoZtQfrB2TooO2ppkX5RHM0v89bfYTFER_Dk7rjxW-Ygi0aXKMVj-FA',
+    imageUrl: '/src/assets/images/service_commercial_1798288147401.jpg',
     imageAlt: 'Commercial office and warehouse cleanout',
     quoteOption: 'Commercial',
     includedItems: [
@@ -102,8 +97,7 @@ export const SERVICES: ServiceItem[] = [
     shortDescription: 'Drywall, scrap lumber, pallets, and remodel tear-out.',
     fullDescription:
       'Keep your job site clean and safe. Our crew loads and hauls remodel tear-out, decking boards, drywall, pallets, and mixed construction scraps straight from driveways or active work sites.',
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrDdF85ZpWMOLsCZZaffon8EI4V1F3hcGNhrME6la-e9qOEWFn3XtZN80RzbNgZaOtoB1GHcDYYiIQ_oKIiCgHkhQLQ_4gMEMbv1RwboFiY76aohg2soBbe_lJpIkoa3eShtuprls4T_cS6AfRKuCW-NTyJ-d0svJbtawVyR4cKxvUDm1eInim-rUthJ58o15SLQu91moZxCnaO2LHVQXj29Ens-CKER62hkoIBvfNR_lVXntZpmif0EOCxgu1U_',
+    imageUrl: '/src/assets/images/service_construction_1798288149240.jpg',
     imageAlt: 'Construction debris and lumber hauling',
     quoteOption: 'Construction debris',
     includedItems: [
@@ -120,8 +114,7 @@ export const SERVICES: ServiceItem[] = [
     shortDescription: 'Fast turnaround for urgent cleanouts, move-outs, and curb pickups.',
     fullDescription:
       'In a pinch before closing, inspection, or move-out? Call early or send a photo for same-day and next-day availability across Northwest Arkansas whenever trucks are open.',
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrC6bkTeut1dk_s4yTWh9yBjKL2Lw0fYsguD2Mb8zyDhB8KFUmdrkUPePvqxElLXinC4xdGqgGqsa7jX4pWi36vm842qN8-7bp1mmJ1RHC7D6drE418WmBX1tkqZwh_PcLpgOR25-LbT6FOwZNkVJoHo9bW2Jp4YUQvbNUZa0hZcZEcn2pULUgC9XfXspckou16yQYM6p8b3a572emJ-fejbqaby7WMtmuiiwh1J14mb1S5chrNL3XTQXA',
+    imageUrl: '/src/assets/images/service_sameday_1798288149920.jpg',
     imageAlt: 'Same-day junk pickup crew loading trailer',
     quoteOption: 'Single item',
     includedItems: [
@@ -138,8 +131,7 @@ export const SERVICES: ServiceItem[] = [
     shortDescription: 'Driveway-friendly dump trailers dropped off and picked up on your schedule.',
     fullDescription:
       'Prefer to load at your own pace? We deliver heavy-duty, driveway-safe dump trailers right to your property for weekend or multi-day projects, then haul everything away when you finish.',
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrA96Sw7iYxoUSYDMhQNJUYdLsJNt48x6_eZMJGPlPFU-0GYBKXevlRGMfoqFb_y6MCdaSWschs0UX2_6ZC4tSZpGgX9_xM1GwJdaYMAH7AWZA0LLDOZl7cZUZqugzWWKcZi-qUq8BJOsP7bQko1xESuAEg3t3jJXaD5uBPOjds13FJBeFuuYxIcHdPUyWquwqzDU8abk3SaxYT2A_AguEXFwBq-9ahis-mVgGKipOAqx-aLEDDUhMwqkJM',
+    imageUrl: '/src/assets/images/service_trailer_1798288148799.jpg',
     imageAlt: 'Heavy-duty black dump trailer rental in driveway',
     quoteOption: 'Trailer rental',
     includedItems: [
@@ -156,8 +148,7 @@ export const SERVICES: ServiceItem[] = [
     shortDescription: 'Skid steer loading, brush clearing, shed tear-downs, and heavy hauls.',
     fullDescription:
       'When the job is too heavy for hand loading alone, we bring the machinery. From skid steer loading and storm brush clearing to full shed and deck tear-downs, we knock it out in one shot.',
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrBxx6S29dK7UUjtgLuAs-Jj6l4jfAVt8ncIJaOEtEbR7qq8LNr8eKiRGPZ426-buRSMtkgpnfIReRn7SbfuV35Bzhx5hlcb-eRMsmGXJ21jD8YGRCzfo4YWitMS2RhvKc8vBwGGGUOhqyzZYgPG5lzHW8W89PmI-AbZNBwrOc4hADnXTp0rrBDnkhi58eA-MPfCSC71T5hl0iBAmZ6K4gAiguqa1-uj9FCuHqxuckBDTjE8ri39dKX2pJZOTQ',
+    imageUrl: '/src/assets/images/service_equipment_1798288151841.jpg',
     imageAlt: 'Skid steer equipment work clearing heavy debris',
     quoteOption: 'Equipment work',
     includedItems: [
@@ -188,8 +179,7 @@ export const RECENT_JOBS: RecentJob[] = [
     title: 'Shed & workshop cleanout',
     city: 'Bentonville',
     caption: 'Shed & workshop cleanout • Bentonville',
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrDbeis06-oK1FbWtsR8Mc94LBAdI61XGKM3X25cg4DolsWRqhF45Zf03VQ9OP_4QThrAwL1LSxky4VCrj89aPHtP4BHKqqJOz7NtUThywoQvWe37mxOPuNINUxDXxVpyF9VczGTdr6I-sr1cKyWhWW3Xh8rwGeRQ7wgz0PwcMiEnz4OZJ46n5TgrxFifdFGMcFxfTyJsiCkNyr88L7C4nvJIGFEZkmIOm9ebWVd92QU2R1-XNNNWyChXHE',
+    imageUrl: '/assets/jobs/job_bentonville.jpg',
     imageAlt: 'Shed and workshop cleanout filled with scrap lumber and boxes',
     details: 'Cleared years of scrap lumber, old tools, and packed storage boxes from a residential workshop in Bentonville.',
     serviceType: 'Full cleanout',
@@ -200,8 +190,7 @@ export const RECENT_JOBS: RecentJob[] = [
     title: 'Yard debris & junk haul',
     city: 'Rogers',
     caption: 'Yard debris & junk haul • Rogers',
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrB5mRibVRiPDqc4AlHtUy8zPu2zMEV_jusfefYtiuXQx1dCWlaFGVhzpmEQRXeoiR4u-wm-LovMttVZp7IMvj8aHgEU7yMdthRkvVJnbZrOS7XVNRdzgp5J1XeVqQiRC6gFoZjjlUAz-6bJyuyZP4sKrFd3uIjU7xxTsVIuggVhgrmcZ3tIW6cestyMeYIzDK1OZ77XGh48eq_z3PlOZS2H192oiwRGFcWpy521u5urPJ1lBGqdj3QIPQ1F',
+    imageUrl: '/assets/jobs/job_rogers.jpg',
     imageAlt: 'Dump trailer loaded with tree branches, ceiling fans, and patio furniture',
     details: 'Full dump trailer loaded with trimmed tree branches, old ceiling fans, and worn patio furniture in Rogers.',
     serviceType: 'Full cleanout',
@@ -211,8 +200,7 @@ export const RECENT_JOBS: RecentJob[] = [
     title: 'Furniture & cleanout haul',
     city: 'Fayetteville',
     caption: 'Furniture & cleanout haul • Fayetteville',
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrD2f-Rc5Vheng1l1QSaBvYILt8O7h9BmCaQ8VdNNWDdThVCprOco3ea_X9lGQsjM31TK0PJb49dXnU6SC3vf3Ct2BYnE86LyZ0SwCLqRZTP1BMhsVSe_aXUJOkXQbWeIm7lwzJArjMfN1qjIYCJwl5tfNBRWFHZWBf5TfoyMwNRIx3Kfnqvoy8tigfb1_UeEXSUynaVT7ywGO3a_9ucqc0MTR9K_HtrUMskNB7zcidBW1xza_1aqNEL5PA',
+    imageUrl: '/assets/jobs/job_fayetteville.jpg',
     imageAlt: 'Trailer loaded with sectional sofa, storage bins, and household items',
     details: 'Sectional sofa, bulky storage bins, and household clutter hauled cleanly in a single trip from Fayetteville.',
     serviceType: 'Single item',
@@ -222,8 +210,7 @@ export const RECENT_JOBS: RecentJob[] = [
     title: 'Remodel debris & doors',
     city: 'Bella Vista',
     caption: 'Remodel debris & doors • Bella Vista',
-    imageUrl:
-      'https://lh3.googleusercontent.com/aida/ALJJyrBcinNnCDfEqGtWpicm8-VQG9DJazgukkw__VEtZAgBnuExQKXMHwzZex9PkBLk6R-fZpmGHZxJFRCNwuWGkF9Tu_Tjn8lB5-aBZIeVd9Bn7g7bSwg3aFcW5EaMDWvAK1ETriEnbVqZrGPpDfRcNzC19LEu6lPdqEAyQDVdnHg1Gx7pi6RIyMhexPM6SKHs3RWtU1HMp7h2p1kK0IU3xDlQ6Rbyu8VRwn_SzjFi_E0kfuljmVzmCmPfSRJ9',
+    imageUrl: '/assets/jobs/job_bellavista.jpg',
     imageAlt: 'Stacked old doors, plywood, and metal shelving ready for haul away',
     details: 'Stacked interior doors, plywood sheets, and heavy metal shelving removed from a Bella Vista renovation.',
     serviceType: 'Construction debris',

@@ -69,6 +69,7 @@ export function GallerySection({ onOpenLightbox }: GallerySectionProps) {
                       src={job.imageUrl}
                       alt={job.imageAlt}
                       fallbackLabel={job.city}
+                      loading="lazy"
                       className={`w-full h-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                         job.scaleClass || 'group-hover:scale-[1.06]'
                       }`}

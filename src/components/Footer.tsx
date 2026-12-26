@@ -1,5 +1,6 @@
 import { Mail, MapPin, Phone } from 'lucide-react';
 import { BRAND, NAV_LINKS } from '../data/siteData';
+import { BrandLogo } from './BrandLogo';
 
 export function Footer() {
   return (
@@ -12,13 +13,15 @@ export function Footer() {
         className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[#27272A]"
       >
         <div data-motion="stagger-item" className="md:col-span-5 flex flex-col gap-4">
-          <a href="#top" className="inline-block w-fit" aria-label={BRAND.name}>
-            <img
-              src={BRAND.logoUrl}
-              alt={BRAND.name}
-              referrerPolicy="no-referrer"
-              className="h-11 w-auto object-contain"
-            />
+          <a
+            href="#top"
+            onContextMenu={(e) => e.preventDefault()}
+            onDragStart={(e) => e.preventDefault()}
+            draggable={false}
+            className="no-select-media select-none inline-block w-fit"
+            aria-label={BRAND.name}
+          >
+            <BrandLogo variant="footer" />
           </a>
           <p className="font-body text-[14px] leading-[22px] text-[#A1A1AA] max-w-sm text-pretty">
             Full-service junk removal, cleanouts, construction debris hauling, equipment work, and
@@ -108,14 +111,6 @@ export function Footer() {
           className="inline-flex items-center gap-2 font-body text-[13px] text-[#A1A1AA] hover:text-[#FAFAFA] transition-colors duration-150"
         >
           <span>Developed by {BRAND.developerName}</span>
-          <img
-            src={BRAND.developerLogoUrl}
-            alt={BRAND.developerName}
-            loading="eager"
-            decoding="async"
-            referrerPolicy="no-referrer"
-            className="h-5 w-5 object-contain"
-          />
         </a>
 
         <p className="font-body text-[13px] text-[#71717A]">Licensed &amp; Insured</p>

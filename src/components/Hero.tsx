@@ -4,6 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, Phone } from 'lucide-react';
 import { BRAND } from '../data/siteData';
 import { BackgroundVideo } from './BackgroundVideo';
+import { BrandLogo } from './BrandLogo';
 import { Magnetic } from './Magnetic';
 import {
   MOTION_EASE,
@@ -185,17 +186,8 @@ export function Hero({ onJumpToQuote }: HeroProps) {
         ref={contentRef}
         className="relative z-10 max-w-4xl mx-auto px-6 sm:px-8 pt-28 pb-16 sm:pt-32 sm:pb-20 flex flex-col items-center text-center gap-4"
       >
-        <div className="overflow-hidden py-1">
-          <img
-            data-hero="logo"
-            src={BRAND.logoUrl}
-            alt={BRAND.name}
-            loading="eager"
-            decoding="async"
-            fetchPriority="high"
-            referrerPolicy="no-referrer"
-            className="h-20 md:h-24 w-auto object-contain mb-1 drop-shadow-[0_2px_10px_rgba(0,0,0,0.65)]"
-          />
+        <div className="no-select-media select-none pointer-events-none overflow-hidden py-1">
+          <BrandLogo variant="hero" data-hero="logo" />
         </div>
 
         <h1 className="sr-only">Precision Junk Removal — Northwest Arkansas</h1>

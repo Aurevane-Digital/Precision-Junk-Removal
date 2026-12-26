@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Menu, Phone, X } from 'lucide-react';
 import { BRAND, NAV_LINKS } from '../data/siteData';
+import { BrandLogo } from './BrandLogo';
 
 interface HeaderProps {
   pastHero: boolean;
@@ -42,24 +43,19 @@ export function Header({ pastHero, showLogo }: HeaderProps) {
         <a
           href="#top"
           onClick={() => setMobileOpen(false)}
+          onContextMenu={(e) => e.preventDefault()}
+          onDragStart={(e) => e.preventDefault()}
+          draggable={false}
           aria-label="Precision Junk Removal Home"
           aria-hidden={!showLogo && !mobileOpen}
           tabIndex={showLogo || mobileOpen ? 0 : -1}
-          className={`shrink-0 flex items-center transition-[opacity,transform] duration-200 ${
+          className={`no-select-media select-none shrink-0 flex items-center transition-[opacity,transform] duration-200 ${
             showLogo || mobileOpen
               ? 'opacity-100 translate-y-0 pointer-events-auto'
               : 'opacity-0 -translate-y-1 pointer-events-none'
           }`}
         >
-          <img
-            src={BRAND.logoUrl}
-            alt={BRAND.name}
-            loading="eager"
-            decoding="async"
-            fetchPriority="high"
-            referrerPolicy="no-referrer"
-            className="h-8 sm:h-9 w-auto object-contain"
-          />
+          <BrandLogo variant="header" />
         </a>
 
         <nav className="hidden lg:flex items-center gap-6" aria-label="Main navigation">
